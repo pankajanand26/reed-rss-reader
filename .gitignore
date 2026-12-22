@@ -1,0 +1,25 @@
+# Build outputs
+build/
+*.apk
+*.apk.idsig
+*.idsig
+*.aab
+*.dex
+*.class
+
+# Signing keys (keep private; use GitHub Secrets in CI)
+*.jks
+*.keystore
+signing.properties
+
+# Temporary verification & OS files
+verify*/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.idea/
+*.iml
+.vscode/

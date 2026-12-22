@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper_bg">#111110</color>
+    <color name="accent">#E26E52</color>
+    <color name="ink">#F2F1ED</color>
+    <color name="widget_bg">#161614</color>
+    <color name="widget_border">#22F2F1ED</color>
+    <color name="widget_divider">#16F2F1ED</color>
+    <color name="widget_ink">#F2F1ED</color>
+    <color name="widget_ink_2">#AEACA3</color>
+    <color name="widget_ink_3">#75746C</color>
+    <color name="widget_badge_bg">#28E26E52</color>
+    <color name="widget_badge_text">#E26E52</color>
+</resources>

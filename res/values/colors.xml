@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper_bg">#FAFAF8</color>
+    <color name="accent">#C84B31</color>
+    <color name="ink">#191917</color>
+    <color name="ic_launcher_bg">#FAFAF8</color>
+    <color name="widget_bg">#FAFAF8</color>
+    <color name="widget_border">#1A191917</color>
+    <color name="widget_divider">#14191917</color>
+    <color name="widget_ink">#191917</color>
+    <color name="widget_ink_2">#55544E</color>
+    <color name="widget_ink_3">#8E8C83</color>
+    <color name="widget_badge_bg">#1AC84B31</color>
+    <color name="widget_badge_text">#C84B31</color>
+</resources>
