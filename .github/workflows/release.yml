@@ -1,0 +1,101 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Ensure Android SDK platform 35 and build-tools 35.0.0
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -d "$SDK_ROOT/build-tools/35.0.0" || ! -f "$SDK_ROOT/platforms/android-35/android.jar" ]]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+      - name: Prepare signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" ]]; then
+            echo "Decoding keystore from repository secrets..."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/reed-release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/reed-release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${ANDROID_KEY_ALIAS:-reedkey}" >> "$GITHUB_ENV"
+            echo "KEY_PASS=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set; generating a temporary CI keystore. Set signing secrets for seamless in-place upgrades across releases."
+            KEYSTORE_TMP="$RUNNER_TEMP/reed-ci.jks"
+            PASS_TMP="reedci$(date +%s)"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_TMP" \
+              -storepass "$PASS_TMP" \
+              -keypass "$PASS_TMP" \
+              -alias "reedkey" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Reed RSS CI, O=Reed, C=US" \
+              >/dev/null 2>&1
+            echo "KEYSTORE_PATH=$KEYSTORE_TMP" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=$PASS_TMP" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=reedkey" >> "$GITHUB_ENV"
+            echo "KEY_PASS=$PASS_TMP" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and sign APK
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Determine release tag and APK path
+        id: meta
+        run: |
+          VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
+          VERSION_CODE="$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
+          BASE_TAG="v${VERSION_NAME}"
+          if git ls-remote --tags origin "refs/tags/${BASE_TAG}" | grep -q "${BASE_TAG}"; then
+            SHORT_SHA="$(git rev-parse --short HEAD)"
+            TAG="${BASE_TAG}-${SHORT_SHA}"
+          else
+            TAG="${BASE_TAG}"
+          fi
+          APK_FILE="Reed-RSS-Reader-v${VERSION_NAME}.apk"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk_file=${APK_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag }}" \
+            "${{ steps.meta.outputs.apk_file }}" \
+            --title "Reed RSS Reader ${{ steps.meta.outputs.tag }}" \
+            --generate-notes
