@@ -8,6 +8,9 @@ A calm, modern, yet minimalist Android RSS reader built with a zero-dependency n
 - **Themes & Comfort**: *Paper Light*, *Warm Sepia*, *Obsidian Dark*, and *System* theme sync; switchable *Serif / Sans / Mono* fonts, text size (`14–24px`), line spacing, and *Editorial / Minimal / Compact* article densities.
 - **Multi-Format Feed Engine**: Native CORS-free fetching supporting **RSS 2.0**, **RSS 1.0 (RDF)**, **Atom 1.0**, and **JSON Feed 1.0/1.1**, with redirect handling, gzip decompression, charset detection, HTML sanitization, and website feed auto-discovery.
 - **Distraction-Free Reader Mode**: Scroll progress indicator, reading time estimates, full-article extraction (**Reader mode**), and per-feed **Always fetch full text** auto-reader toggle.
+- **Deep Reading & Focus Controls**: Automatic **Resume Reading Position** with card progress indicators and one-tap restart banner, **Reading Ruler** (focus band dimming lines outside your reading window; tap to reposition), and subtle **Bionic Focus** anchor bolding inside the `Aa` sheet.
+- **Smart Lenses**: Lightweight Inbox filter pills for *All*, *Unread*, *Unfinished*, *Today*, *Quick (<3 min)*, *Long (6+ min)*, and *Saved*.
+- **Tablet, Foldable & Landscape Split-Pane**: Automatic two-column layout (`>= 820px`) with keyboard shortcuts (`j`/`k`, `m`, `s`, `f`, `l`, `u`, `b`, `t`, `/`, `r`, `Esc`, `?`).
 - **Listen / Read Aloud (Offline TTS)**: Built-in Android `TextToSpeech` mini-player with Play/Pause, paragraph skip, speed cycle (`0.85×–2×`), progress bar, and live active-paragraph highlighting.
 - **Volume-Key Scrolling**: Smoothly page up/down in Reader mode with hardware volume buttons (automatically defers to speech volume while Listen mode is speaking).
 - **Highlights & Margin Notes**: Select any passage in Reader mode to save warm inline highlights across 4 colors with optional notes, browse them in **Saved → Highlights**, and export as **Markdown (`.md`)**.

@@ -36,9 +36,14 @@
     --reader-leading: 1.68;
     --header-h: 56px;
     --nav-h: 62px;
+    --bg-scrim: rgba(250, 250, 248, 0.62);
+    --ruler-y: 38%;
+    --ruler-h: 132px;
+    --split-w: clamp(340px, 38vw, 430px);
   }
 
   [data-theme="sepia"] {
+    --bg-scrim: rgba(244, 237, 224, 0.65);
     --bg: #F4EDE0;
     --bg-glass: rgba(244, 237, 224, 0.90);
     --surface: #FBF6EC;
@@ -56,6 +61,7 @@
   }
 
   [data-theme="dark"] {
+    --bg-scrim: rgba(17, 17, 16, 0.64);
     --bg: #111110;
     --bg-glass: rgba(17, 17, 16, 0.88);
     --surface: #1A1A18;
@@ -1886,6 +1892,215 @@
     vertical-align: middle;
   }
 
+  /* ── Resume Reading Progress Indicator ── */
+  .filter-pills {
+    padding-right: 16px;
+    mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+  }
+  .article-row.selected {
+    background: var(--surface-muted);
+    border-left: 3px solid var(--accent);
+    padding-left: 17px;
+  }
+  .resume-pill {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .card-progress-track {
+    margin-top: 7px;
+    height: 2px;
+    width: 100%;
+    max-width: 160px;
+    border-radius: 99px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .card-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+  }
+  .reader-resume-banner {
+    margin: -6px 0 20px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ── Reading Ruler (Focus Band) ── */
+  .reader-topbar,
+  .reader-bottom-bar {
+    position: relative;
+    z-index: 25;
+  }
+  .reading-ruler {
+    position: absolute;
+    top: calc(var(--safe-top) + 54px);
+    bottom: calc(var(--safe-bottom) + 50px);
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    z-index: 12;
+    display: none;
+    flex-direction: column;
+  }
+  .reading-ruler.active {
+    display: flex;
+  }
+  .ruler-mask {
+    transition: height 0.16s ease, flex-basis 0.16s ease;
+  }
+  .ruler-top {
+    flex: 0 0 calc(max(8px, var(--ruler-y) - var(--ruler-h) / 2));
+    background: linear-gradient(to bottom, var(--bg-scrim) 0%, var(--bg-scrim) 78%, transparent 100%);
+  }
+  .ruler-window {
+    flex: 0 0 var(--ruler-h);
+    background: transparent;
+  }
+  .ruler-bottom {
+    flex: 1 1 auto;
+    background: linear-gradient(to top, var(--bg-scrim) 0%, var(--bg-scrim) 84%, transparent 100%);
+  }
+
+  /* ── Bionic Reading Anchor Weight ── */
+  .reed-bio {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── Split-Pane Empty State & Keyboard Shortcuts ── */
+  .split-empty {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 10px;
+  }
+  .split-empty-mark {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .split-empty-mark .brand-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+  }
+  .kbd-hint-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--surface-muted);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-right: 4px;
+  }
+  .shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .shortcut-row:last-child { border-bottom: none; }
+
+  .reader-overlay.no-article .reader-topbar-actions-only,
+  .reader-overlay.no-article .reader-bottom-bar,
+  .reader-overlay.no-article .read-progress,
+  .reader-overlay.no-article .reading-ruler {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ── Tablet / Foldable / Landscape Split-Pane Layout ── */
+  @media (min-width: 820px) {
+    .app-shell {
+      right: auto;
+      width: var(--split-w);
+      border-right: 1px solid var(--line);
+    }
+    .reader-overlay {
+      left: var(--split-w);
+      right: 0;
+      top: 0;
+      bottom: 0;
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 15;
+    }
+    #rBtnBack {
+      display: none;
+    }
+    .reader-scroll {
+      padding: 36px 40px 72px;
+    }
+    .reader-container {
+      max-width: 680px;
+    }
+    .sel-toolbar {
+      left: calc(var(--split-w) + (100% - var(--split-w)) / 2);
+    }
+    .toast {
+      left: calc(var(--split-w) + (100% - var(--split-w)) / 2);
+      bottom: calc(var(--safe-bottom) + 66px);
+    }
+    .sheet-backdrop {
+      align-items: center;
+      padding: 20px;
+    }
+    .sheet {
+      border-radius: 22px;
+      max-height: 84vh;
+      padding: 16px 24px 24px;
+      transform: translateY(18px) scale(0.98);
+      opacity: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .sheet-handle {
+      display: none;
+    }
+  }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -2007,25 +2222,30 @@
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="reader-progress-label" id="rProgressLabel"></div>
-      <button class="icon-btn" id="rBtnListen" aria-label="Listen to article" title="Read aloud">
+      <button class="icon-btn reader-topbar-actions-only" id="rBtnListen" aria-label="Listen to article" title="Read aloud (L)">
         <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
       </button>
-      <button class="icon-btn" id="rBtnExtract" aria-label="Fetch full article" title="Reader mode">
+      <button class="icon-btn reader-topbar-actions-only" id="rBtnExtract" aria-label="Fetch full article" title="Reader mode (F)">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/><path d="M19 13l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button class="icon-btn" id="rBtnTypo" aria-label="Typography settings">
+      <button class="icon-btn" id="rBtnTypo" aria-label="Typography settings" title="Reading comfort (T)">
         <span style="font-family:var(--font-serif);font-size:17px;font-weight:700;letter-spacing:-0.02em;">Aa</span>
       </button>
-      <button class="icon-btn" id="rBtnSave" aria-label="Save article">
+      <button class="icon-btn reader-topbar-actions-only" id="rBtnSave" aria-label="Save article" title="Save (S)">
         <svg viewBox="0 0 24 24" id="rSaveIcon"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
       </button>
-      <button class="icon-btn" id="rBtnShare" aria-label="Share article">
+      <button class="icon-btn reader-topbar-actions-only" id="rBtnShare" aria-label="Share article">
         <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 13.5l7 4M15.5 6.5l-7 4"/></svg>
       </button>
     </div>
   </div>
   <div class="reader-scroll" id="readerScroll">
     <article class="reader-container" id="readerContainer"></article>
+  </div>
+  <div class="reading-ruler" id="readingRuler" aria-hidden="true">
+    <div class="ruler-mask ruler-top"></div>
+    <div class="ruler-window"></div>
+    <div class="ruler-mask ruler-bottom"></div>
   </div>
   <div class="tts-player" id="ttsPlayer" aria-label="Audio reader controls">
     <div class="tts-progress-track"><div class="tts-progress-fill" id="ttsProgressFill"></div></div>
@@ -2128,6 +2348,22 @@
       <span style="font-size:12px;color:var(--ink-3);">Airy</span>
       <span class="slider-val" id="leadingVal">1.68</span>
     </div>
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:4px;">
+      <div class="setting-row">
+        <div class="setting-text">
+          <div class="setting-title">Reading ruler</div>
+          <div class="setting-desc">Softly dim lines outside your focus band (tap to move)</div>
+        </div>
+        <button class="toggle" id="togReadingRuler" aria-label="Toggle reading ruler"></button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <div class="setting-title">Bionic focus</div>
+          <div class="setting-desc">Subtle bold anchors on word beginnings for scanning</div>
+        </div>
+        <button class="toggle" id="togBionicReading" aria-label="Toggle bionic focus mode"></button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2222,7 +2458,7 @@
       <span style="color:var(--accent);font-size:13px;font-weight:600;">Clear</span>
     </div>
     <div style="text-align:center;font-size:11.5px;color:var(--ink-3);padding-top:16px;">
-      Reed v1.3.0 · Minimalist RSS Reader · Home widget, backup & read-it-later
+      Reed v1.4.0 · Minimalist RSS Reader · Deep reading & split-pane
     </div>
   </div>
 </div>
@@ -2469,6 +2705,30 @@
   <div class="lb-caption hidden" id="lbCaption"></div>
 </div>
 
+<!-- Keyboard Shortcuts Sheet -->
+<div class="sheet-backdrop" id="shortcutsSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span class="sheet-title">Keyboard Shortcuts</span>
+      <button class="icon-btn" data-close-sheet="shortcutsSheet" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="shortcut-row"><span>Next / Previous article</span><span><span class="kbd">j</span><span class="kbd">k</span></span></div>
+    <div class="shortcut-row"><span>Toggle Read / Unread</span><span class="kbd">m</span></div>
+    <div class="shortcut-row"><span>Save / Bookmark</span><span class="kbd">s</span></div>
+    <div class="shortcut-row"><span>Fetch full article</span><span class="kbd">f</span></div>
+    <div class="shortcut-row"><span>Listen (Read aloud)</span><span class="kbd">l</span></div>
+    <div class="shortcut-row"><span>Toggle Reading ruler</span><span class="kbd">u</span></div>
+    <div class="shortcut-row"><span>Toggle Bionic focus</span><span class="kbd">b</span></div>
+    <div class="shortcut-row"><span>Reading comfort (Aa)</span><span class="kbd">t</span></div>
+    <div class="shortcut-row"><span>Search articles</span><span class="kbd">/</span></div>
+    <div class="shortcut-row"><span>Refresh all feeds</span><span class="kbd">r</span></div>
+    <div class="shortcut-row"><span>Close dialog / reader</span><span class="kbd">Esc</span></div>
+  </div>
+</div>
+
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
@@ -2610,6 +2870,7 @@
     folders: ['Technology', 'Design', 'World', 'Science'],
     articles: [],
     highlights: [],
+    readPositions: {},   // articleId -> { pct, updatedAt }
     lastRefresh: 0,
     settings: {
       theme: 'system',     // 'system' | 'light' | 'sepia' | 'dark'
@@ -2621,7 +2882,9 @@
       markReadOnOpen: true,
       offlineImageCache: true,
       volumeKeyScroll: true,
-      ttsRate: 1.0
+      ttsRate: 1.0,
+      readingRuler: false,
+      bionicReading: false
     }
   };
 
@@ -2682,6 +2945,7 @@
           folders: deriveFolders(feeds, parsed.folders),
           articles: Array.isArray(parsed.articles) ? parsed.articles : [],
           highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
+          readPositions: (parsed.readPositions && typeof parsed.readPositions === 'object') ? parsed.readPositions : {},
           lastRefresh: Number(parsed.lastRefresh) || 0,
           settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
         };
@@ -2705,6 +2969,7 @@
           createdAt: Date.now() - 1000 * 60 * 18
         }
       ],
+      readPositions: {},
       lastRefresh: 0,
       settings: { ...DEFAULT_STATE.settings }
     };
@@ -2802,6 +3067,8 @@
     root.setProperty('--reader-font', fontMap[state.settings.font] || fontMap.serif);
     root.setProperty('--reader-size', state.settings.fontSize + 'px');
     root.setProperty('--reader-leading', String(state.settings.lineHeight));
+    const rulerH = Math.round(state.settings.fontSize * state.settings.lineHeight * 3.8);
+    root.setProperty('--ruler-h', Math.max(96, Math.min(200, rulerH)) + 'px');
 
     // Sync controls
     document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('active', b.dataset.themePick === active));
@@ -2816,6 +3083,9 @@
 
     document.getElementById('togAutoRefresh').classList.toggle('on', !!state.settings.autoRefresh);
     document.getElementById('togMarkReadOpen').classList.toggle('on', !!state.settings.markReadOnOpen);
+    document.getElementById('togReadingRuler').classList.toggle('on', !!state.settings.readingRuler);
+    document.getElementById('togBionicReading').classList.toggle('on', !!state.settings.bionicReading);
+    document.getElementById('readingRuler').classList.toggle('active', !!state.settings.readingRuler);
     document.getElementById('togVolumeScroll').classList.toggle('on', !!state.settings.volumeKeyScroll);
     document.getElementById('togImageCache').classList.toggle('on', !!state.settings.offlineImageCache);
     if (NATIVE && NATIVE.setVolumeScrollEnabled) {
@@ -3441,6 +3711,32 @@
       if (kept.length < MAX_ARTICLES || a.saved) kept.push(a);
     }
     state.articles = kept;
+    if (state.readPositions) {
+      const alive = new Set(kept.map(a => a.id));
+      for (const id of Object.keys(state.readPositions)) {
+        if (!alive.has(id)) delete state.readPositions[id];
+      }
+    }
+  }
+
+  // ── Smart Lenses & Reading Progress Helpers ──
+  const readMinCache = new Map();
+  function getArticleReadMin(a) {
+    const key = a.id + ':' + (a.content || '').length + ':' + (a.excerpt || '').length;
+    if (readMinCache.has(key)) return readMinCache.get(key);
+    const m = estimateReadMin(stripHtml(a.content || a.excerpt));
+    readMinCache.set(key, m);
+    return m;
+  }
+
+  function getResumePct(articleId) {
+    const pos = state.readPositions && state.readPositions[articleId];
+    if (!pos || typeof pos.pct !== 'number') return 0;
+    return (pos.pct >= 5 && pos.pct <= 92) ? Math.round(pos.pct) : 0;
+  }
+
+  function isSplitPane() {
+    return window.matchMedia && window.matchMedia('(min-width: 820px)').matches;
   }
 
   // ── Filtering & Queries ──
@@ -3455,8 +3751,13 @@
         const ids = new Set(state.feeds.filter(f => (f.category || DEFAULT_FOLDER) === ui.folderFilter).map(f => f.id));
         items = items.filter(a => ids.has(a.feedId));
       }
+      const dayAgo = Date.now() - 86400000;
       if (ui.filter === 'unread') items = items.filter(a => !a.read);
       else if (ui.filter === 'saved') items = items.filter(a => a.saved);
+      else if (ui.filter === 'today') items = items.filter(a => (a.published || 0) >= dayAgo);
+      else if (ui.filter === 'quick') items = items.filter(a => getArticleReadMin(a) < 3);
+      else if (ui.filter === 'long') items = items.filter(a => getArticleReadMin(a) >= 6);
+      else if (ui.filter === 'unfinished') items = items.filter(a => getResumePct(a.id) > 0);
     }
     const q = ui.searchQuery.trim().toLowerCase();
     if (q) {
@@ -3566,8 +3867,18 @@
     } else if (ui.folderFilter) {
       html += `<button class="pill active" id="chipClearFolder">${escapeHtml(ui.folderFilter)} <span class="pill-close">×</span></button>`;
     }
+    const scoped = state.articles.filter(a =>
+      (!ui.feedFilterId || a.feedId === ui.feedFilterId) && (!folderIds || folderIds.has(a.feedId))
+    );
+    const unfinishedCnt = scoped.filter(a => getResumePct(a.id) > 0).length;
     html += `<button class="pill ${!ff && !ui.folderFilter && ui.filter === 'all' ? 'active' : ''}" data-filter="all">All</button>`;
     html += `<button class="pill ${ui.filter === 'unread' ? 'active' : ''}" data-filter="unread">Unread${unread ? ' · ' + unread : ''}</button>`;
+    if (unfinishedCnt > 0 || ui.filter === 'unfinished') {
+      html += `<button class="pill ${ui.filter === 'unfinished' ? 'active' : ''}" data-filter="unfinished">Unfinished${unfinishedCnt ? ' · ' + unfinishedCnt : ''}</button>`;
+    }
+    html += `<button class="pill ${ui.filter === 'today' ? 'active' : ''}" data-filter="today">Today</button>`;
+    html += `<button class="pill ${ui.filter === 'quick' ? 'active' : ''}" data-filter="quick">Quick</button>`;
+    html += `<button class="pill ${ui.filter === 'long' ? 'active' : ''}" data-filter="long">Long</button>`;
     html += `<button class="pill ${ui.filter === 'saved' ? 'active' : ''}" data-filter="saved">Saved${saved ? ' · ' + saved : ''}</button>`;
     pillsEl.innerHTML = html;
 
@@ -3646,6 +3957,18 @@
         icon = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
         title = 'Nothing saved yet';
         desc = 'Swipe left on any article—or tap the bookmark icon while reading—to keep it here.';
+      } else if (ui.filter === 'unfinished') {
+        title = 'No unfinished reads';
+        desc = 'Stop midway through any long article and Reed will save your exact place here.';
+      } else if (ui.filter === 'today') {
+        title = 'Quiet day so far';
+        desc = 'No stories were published in the last 24 hours. Pull down to refresh your feeds.';
+      } else if (ui.filter === 'quick') {
+        title = 'No quick reads';
+        desc = 'Nothing under 3 minutes matches this view right now.';
+      } else if (ui.filter === 'long') {
+        title = 'No long reads';
+        desc = 'No articles 6 minutes or longer match this view right now.';
       } else if (!state.feeds.length) {
         icon = '<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>';
         title = 'No feeds subscribed';
@@ -3661,7 +3984,9 @@
     container.innerHTML = items.map(a => {
       const initial = (a.feedTitle || 'R').trim().charAt(0).toUpperCase();
       const color = a.feedColor || hashColor(a.feedTitle);
-      const mins = estimateReadMin(stripHtml(a.content || a.excerpt));
+      const mins = getArticleReadMin(a);
+      const resumePct = getResumePct(a.id);
+      const isSelected = ui.openArticleId === a.id;
       const thumb = a.image
         ? `<img class="article-thumb" src="${escapeHtml(imgDisplayUrl(a.image))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
         : '';
@@ -3677,7 +4002,7 @@
             <span>${saveLabel}</span>
             <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div class="article-row ${a.read ? 'read' : ''}" data-open-id="${escapeHtml(a.id)}">
+          <div class="article-row ${a.read ? 'read' : ''} ${isSelected ? 'selected' : ''}" data-open-id="${escapeHtml(a.id)}">
             <div class="article-body">
               <div class="article-meta">
                 ${!a.read ? '<span class="unread-dot"></span>' : ''}
@@ -3691,9 +4016,11 @@
               ${a.excerpt ? `<p class="article-excerpt">${escapeHtml(a.excerpt)}</p>` : ''}
               <div class="article-foot">
                 <span>${mins} min read</span>
+                ${resumePct > 0 ? `<span class="resume-pill">· ${resumePct}% read</span>` : ''}
                 ${a.isClipped ? `<span class="feed-tag" style="margin-left:0;">Clipped</span>` : ''}
                 ${a.author && a.author !== a.feedTitle ? `<span>·</span><span>${escapeHtml(a.author)}</span>` : ''}
               </div>
+              ${resumePct > 0 ? `<div class="card-progress-track"><div class="card-progress-fill" style="width:${resumePct}%"></div></div>` : ''}
             </div>
             ${thumb}
           </div>
@@ -4007,6 +4334,9 @@
     const a = state.articles.find(x => x.id === id);
     if (!a) return;
     haptic('light');
+    if (ui.openArticleId && ui.openArticleId !== id) {
+      saveCurrentReadPosition(true);
+    }
     ui.openArticleId = id;
 
     if (state.settings.markReadOnOpen && !a.read) {
@@ -4028,10 +4358,29 @@
     if (NATIVE && NATIVE.setReaderOpen) NATIVE.setReaderOpen(true);
 
     const overlay = document.getElementById('readerOverlay');
+    overlay.classList.remove('no-article');
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
-    document.getElementById('readerScroll').scrollTop = 0;
-    updateReaderProgress();
+
+    // Sync selected highlight in left split pane
+    document.querySelectorAll('.article-row').forEach(r => r.classList.toggle('selected', r.dataset.openId === id));
+
+    const sc = document.getElementById('readerScroll');
+    const resumePct = getResumePct(id);
+    window.__reedSuppressPosSave = true;
+    clearTimeout(window.__reedSuppressTimer);
+
+    requestAnimationFrame(() => {
+      const maxScroll = sc.scrollHeight - sc.clientHeight;
+      if (resumePct > 0 && maxScroll > 120) {
+        sc.scrollTop = Math.round((resumePct / 100) * maxScroll);
+        showResumeBanner(resumePct);
+      } else {
+        sc.scrollTop = 0;
+      }
+      updateReaderProgress(false);
+      window.__reedSuppressTimer = setTimeout(() => { window.__reedSuppressPosSave = false; }, 350);
+    });
 
     // Auto-Reader Mode per feed: quietly fetch full article if enabled and online
     const feed = state.feeds.find(f => f.id === a.feedId);
@@ -4111,7 +4460,7 @@
       });
     });
 
-    // Apply inline saved highlights for this article
+    // Apply inline saved highlights & optional Bionic focus anchors
     applyHighlightsInReader(a.id);
     hideSelectionToolbar();
   }
@@ -4204,6 +4553,8 @@
   function applyHighlightsInReader(articleId) {
     const contentEl = document.querySelector('#readerContainer .reader-content');
     if (!contentEl) return;
+    // Unwrap bionic anchors first so text matching spans cleanly
+    unwrapBionic(contentEl);
     // Remove previous marks cleanly before re-applying
     contentEl.querySelectorAll('mark.reed-hl').forEach(m => {
       const parent = m.parentNode;
@@ -4223,6 +4574,102 @@
         openHighlightSheet(mark.dataset.hlId);
       });
     });
+
+    applyBionicMode(contentEl);
+  }
+
+  // ── Bionic Reading Anchor Formatting ──
+  function unwrapBionic(root) {
+    if (!root) return;
+    root.querySelectorAll('b.reed-bio').forEach(b => {
+      const parent = b.parentNode;
+      if (!parent) return;
+      while (b.firstChild) parent.insertBefore(b.firstChild, b);
+      parent.removeChild(b);
+      parent.normalize();
+    });
+  }
+
+  function applyBionicMode(root) {
+    if (!root) return;
+    unwrapBionic(root);
+    if (!state.settings.bionicReading) return;
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        if (!n.nodeValue || !/[A-Za-zÀ-ÖØ-öø-ÿ]{2,}/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        if (n.parentElement && n.parentElement.closest('code, pre, b, strong, h1, h2, h3, h4, script, style')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const textNodes = [];
+    let cur;
+    while ((cur = walker.nextNode())) textNodes.push(cur);
+
+    for (const node of textNodes) {
+      const val = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      const parts = val.split(/([A-Za-zÀ-ÖØ-öø-ÿ]+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^[A-Za-zÀ-ÖØ-öø-ÿ]{2,}$/.test(part)) {
+          const len = part.length;
+          const boldLen = len <= 3 ? 1 : (len <= 5 ? 2 : (len <= 8 ? 3 : Math.ceil(len * 0.42)));
+          const b = document.createElement('b');
+          b.className = 'reed-bio';
+          b.textContent = part.slice(0, boldLen);
+          frag.appendChild(b);
+          if (boldLen < len) frag.appendChild(document.createTextNode(part.slice(boldLen)));
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      }
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  function showResumeBanner(pct) {
+    const existing = document.getElementById('rResumeBanner');
+    if (existing) existing.remove();
+    const byline = document.querySelector('#readerContainer .reader-byline');
+    if (!byline) return;
+    const banner = document.createElement('div');
+    banner.id = 'rResumeBanner';
+    banner.className = 'reader-resume-banner';
+    banner.innerHTML = `<span>Resumed where you left off (${pct}%)</span><button class="status-link" id="rBtnStartOver">Start from top</button>`;
+    byline.insertAdjacentElement('afterend', banner);
+    document.getElementById('rBtnStartOver').addEventListener('click', () => {
+      const sc = document.getElementById('readerScroll');
+      sc.scrollTo({ top: 0, behavior: 'smooth' });
+      if (ui.openArticleId && state.readPositions) {
+        delete state.readPositions[ui.openArticleId];
+        scheduleSave();
+      }
+      banner.remove();
+      showToast('Started from top');
+    });
+  }
+
+  function renderSplitEmptyState() {
+    const overlay = document.getElementById('readerOverlay');
+    overlay.classList.add('no-article');
+    document.getElementById('rProgressLabel').textContent = '';
+    document.getElementById('readProgress').style.width = '0%';
+    document.getElementById('readerContainer').innerHTML = `
+      <div class="split-empty">
+        <div class="split-empty-mark">Reed<span class="brand-dot"></span></div>
+        <div class="empty-desc">Select any story on the left to begin reading.</div>
+        <div class="kbd-hint-row">
+          <span><span class="kbd">j</span><span class="kbd">k</span>Navigate</span>
+          <span><span class="kbd">m</span>Read</span>
+          <span><span class="kbd">s</span>Save</span>
+          <span><span class="kbd">f</span>Full text</span>
+          <span><span class="kbd">?</span>All shortcuts</span>
+        </div>
+      </div>
+    `;
   }
 
   function wrapTextMatch(root, needle, hl) {
@@ -4589,13 +5036,20 @@
 
   function closeReader() {
     if (!ui.openArticleId) return;
+    saveCurrentReadPosition(true);
     ui.openArticleId = null;
     stopTts(true);
     if (NATIVE && NATIVE.setReaderOpen) NATIVE.setReaderOpen(false);
     hideSelectionToolbar();
     const overlay = document.getElementById('readerOverlay');
     overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
+    if (isSplitPane()) {
+      overlay.setAttribute('aria-hidden', 'false');
+      renderSplitEmptyState();
+    } else {
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    renderAll();
   }
 
   function stepReader(delta) {
@@ -4813,11 +5267,39 @@
     }
   };
 
-  function updateReaderProgress() {
+  function saveCurrentReadPosition(immediate = false) {
+    if (!ui.openArticleId || window.__reedSuppressPosSave) return;
+    const sc = document.getElementById('readerScroll');
+    if (!sc) return;
+    const max = sc.scrollHeight - sc.clientHeight;
+    if (max <= 120) return; // Don't track tiny 1-screen blurbs
+    const pct = Math.min(100, Math.max(0, (sc.scrollTop / max) * 100));
+    if (!state.readPositions) state.readPositions = {};
+    if (pct >= 93) {
+      delete state.readPositions[ui.openArticleId];
+    } else if (pct >= 5) {
+      state.readPositions[ui.openArticleId] = {
+        pct: Math.round(pct * 10) / 10,
+        updatedAt: Date.now()
+      };
+    } else {
+      delete state.readPositions[ui.openArticleId];
+    }
+    if (immediate) scheduleSave();
+    else {
+      clearTimeout(window.__reedPosSaveTimer);
+      window.__reedPosSaveTimer = setTimeout(scheduleSave, 350);
+    }
+  }
+
+  function updateReaderProgress(persist = true) {
     const sc = document.getElementById('readerScroll');
     const max = sc.scrollHeight - sc.clientHeight;
     const pct = max > 0 ? Math.min(100, Math.max(0, (sc.scrollTop / max) * 100)) : 100;
     document.getElementById('readProgress').style.width = pct.toFixed(1) + '%';
+    if (persist && ui.openArticleId) {
+      saveCurrentReadPosition(false);
+    }
   }
 
   function openExternalUrl(url) {
@@ -5016,13 +5498,14 @@
     const payload = {
       app: 'Reed',
       backupVersion: 1,
-      appVersion: '1.3.0',
+      appVersion: '1.4.0',
       exportedAt: new Date().toISOString(),
       data: {
         feeds: state.feeds,
         folders: state.folders,
         articles: state.articles.filter(a => !a.isSample),
         highlights: state.highlights,
+        readPositions: state.readPositions || {},
         settings: state.settings,
         lastRefresh: state.lastRefresh
       }
@@ -5057,6 +5540,7 @@
       state.folders = deriveFolders(state.feeds, d.folders);
       state.articles = Array.isArray(d.articles) ? d.articles : [];
       state.highlights = Array.isArray(d.highlights) ? d.highlights : [];
+      state.readPositions = (d.readPositions && typeof d.readPositions === 'object') ? d.readPositions : {};
       state.settings = { ...DEFAULT_STATE.settings, ...(d.settings || {}) };
       state.lastRefresh = Number(d.lastRefresh) || state.lastRefresh;
     } else {
@@ -5082,6 +5566,9 @@
           state.highlights.push(h);
           hlIds.add(h.id);
         }
+      }
+      if (d.readPositions && typeof d.readPositions === 'object') {
+        state.readPositions = { ...(state.readPositions || {}), ...d.readPositions };
       }
       if (d.settings && typeof d.settings === 'object') {
         state.settings = { ...state.settings, ...d.settings };
@@ -5432,6 +5919,32 @@
       applyAppearance();
       scheduleSave();
     });
+    document.getElementById('togReadingRuler').addEventListener('click', () => {
+      state.settings.readingRuler = !state.settings.readingRuler;
+      applyAppearance();
+      scheduleSave();
+      showToast(state.settings.readingRuler ? 'Reading ruler on' : 'Reading ruler off');
+    });
+    document.getElementById('togBionicReading').addEventListener('click', () => {
+      state.settings.bionicReading = !state.settings.bionicReading;
+      applyAppearance();
+      scheduleSave();
+      if (ui.openArticleId) {
+        applyHighlightsInReader(ui.openArticleId);
+      }
+      showToast(state.settings.bionicReading ? 'Bionic focus on' : 'Bionic focus off');
+    });
+    // Tap non-interactive reading canvas to gently reposition the Reading Ruler
+    document.getElementById('readerScroll').addEventListener('click', (e) => {
+      if (!state.settings.readingRuler || !ui.openArticleId) return;
+      if (e.target.closest('a, button, img, mark.reed-hl, .reader-resume-banner')) return;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const rect = document.getElementById('readingRuler').getBoundingClientRect();
+      const pct = Math.max(18, Math.min(82, ((e.clientY - rect.top) / rect.height) * 100));
+      document.documentElement.style.setProperty('--ruler-y', pct.toFixed(1) + '%');
+    });
+
     document.getElementById('togVolumeScroll').addEventListener('click', () => {
       state.settings.volumeKeyScroll = !state.settings.volumeKeyScroll;
       applyAppearance();
@@ -5551,6 +6064,12 @@
     document.getElementById('rowClearRead').addEventListener('click', () => {
       const before = state.articles.length;
       state.articles = state.articles.filter(a => !a.read || a.saved);
+      const alive = new Set(state.articles.map(a => a.id));
+      if (state.readPositions) {
+        for (const id of Object.keys(state.readPositions)) {
+          if (!alive.has(id)) delete state.readPositions[id];
+        }
+      }
       const removed = before - state.articles.length;
       scheduleSave();
       renderAll();
@@ -5771,6 +6290,91 @@
 
     bindPullToRefresh();
 
+    // Hardware Keyboard Shortcuts (Tablets, Foldables, ChromeOS & Desktop)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+        if (e.key === 'Escape') {
+          e.target.blur();
+          if (ui.searchOpen) closeSearch();
+        }
+        return;
+      }
+      const k = e.key;
+      if (k === 'Escape') {
+        if (window.__reedBack()) e.preventDefault();
+        return;
+      }
+      if (getOpenSheetId() || ui.lightboxOpen) return;
+
+      if (k === 'j' || k === 'ArrowDown') {
+        if (ui.openArticleId || isSplitPane()) {
+          e.preventDefault();
+          const list = getVisibleArticles();
+          if (!list.length) return;
+          if (!ui.openArticleId) openReader(list[0].id);
+          else stepReader(1);
+        }
+      } else if (k === 'k' || k === 'ArrowUp') {
+        if (ui.openArticleId || isSplitPane()) {
+          e.preventDefault();
+          const list = getVisibleArticles();
+          if (!list.length) return;
+          if (!ui.openArticleId) openReader(list[0].id);
+          else stepReader(-1);
+        }
+      } else if (k === 'm' && ui.openArticleId) {
+        e.preventDefault();
+        toggleArticleRead(ui.openArticleId);
+      } else if (k === 's' && ui.openArticleId) {
+        e.preventDefault();
+        toggleArticleSaved(ui.openArticleId);
+      } else if (k === 'f' && ui.openArticleId) {
+        e.preventDefault();
+        fetchFullArticleForCurrent(false);
+      } else if (k === 'l' && ui.openArticleId) {
+        e.preventDefault();
+        if (ui.ttsOpen) stopTts(true);
+        else startTts(0);
+      } else if (k === 'u') {
+        e.preventDefault();
+        state.settings.readingRuler = !state.settings.readingRuler;
+        applyAppearance();
+        scheduleSave();
+        showToast(state.settings.readingRuler ? 'Reading ruler on' : 'Reading ruler off');
+      } else if (k === 'b') {
+        e.preventDefault();
+        state.settings.bionicReading = !state.settings.bionicReading;
+        applyAppearance();
+        scheduleSave();
+        if (ui.openArticleId) applyHighlightsInReader(ui.openArticleId);
+        showToast(state.settings.bionicReading ? 'Bionic focus on' : 'Bionic focus off');
+      } else if (k === 't') {
+        e.preventDefault();
+        openSheet('typoSheet');
+      } else if (k === '/') {
+        e.preventDefault();
+        openSearch();
+      } else if (k === 'r') {
+        e.preventDefault();
+        refreshAllFeeds(false);
+      } else if (k === '?') {
+        e.preventDefault();
+        openSheet('shortcutsSheet');
+      }
+    });
+
+    // Update split-pane empty state when rotating or unfolding
+    if (window.matchMedia) {
+      window.matchMedia('(min-width: 820px)').addEventListener('change', (ev) => {
+        if (!ui.openArticleId) {
+          if (ev.matches) renderSplitEmptyState();
+          else document.getElementById('readerOverlay').classList.remove('no-article');
+        }
+      });
+    }
+
     // System theme listener in browser preview
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -5784,6 +6388,9 @@
     applyAppearance();
     bindEvents();
     renderAll();
+    if (isSplitPane() && !ui.openArticleId) {
+      renderSplitEmptyState();
+    }
 
     // Handle URL shared directly into Reed on cold launch
     if (NATIVE) {
